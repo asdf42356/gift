@@ -1,7 +1,7 @@
 #pragma once
 
 // 固件版本。发版用 scripts/release.py --bump 自动 +1，设备按这个整数判断是否更新。
-#define FW_VERSION_NUM 2
+#define FW_VERSION_NUM 3
 
 // OTA 自动更新：设备开机 15 秒后检查一次，之后每 24 小时一次（失败 1 小时后重试）。
 // 指向仓库中的 manifest.json（由 scripts/release.py 生成）。留空 = 禁用自动更新。

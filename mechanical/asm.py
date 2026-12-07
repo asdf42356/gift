@@ -119,7 +119,7 @@ def strut_open():
     pz = P.STAND_HINGE_Z + oy * sin(a) + oz * cos(a)
     sy = strut_slot_ys()[P.STAND_OPEN_DEGS.index(P.STAND_OPEN_DEG)]
     sz = P.Z_BODY_BACK - P.STRUT_SLOT_H / 2
-    ang = degrees(atan2(-(sz - pz), sy - py))
+    ang = degrees(atan2(sz - pz, sy - py))   # 器件坐标 +Y 转向卡槽（z 向下为正转）
     L = hypot(sy - py, sz - pz)
     print(f"strut: hinge=({py:.1f},{pz:.1f})  slot=({sy:.1f},{sz:.1f})"
           f"  angle={ang:.1f} deg  L={L:.1f} mm")
