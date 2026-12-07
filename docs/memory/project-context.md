@@ -32,6 +32,7 @@ v0.1 bring-up。墨水屏、中文天气仪表盘、Token 主机桥接、DeepSee
 - AHT10 已接入（GPIO1/2，0x38），自写驱动 `firmware/src/sensor_aht10.cpp`；兼容 AHT20 初始化。
 - 分区表改为 `partitions_ota.csv`（2 x 1.92MB OTA 槽），固件 1.81MB，占单槽 92%；OTA 已实测可用（ArduinoOTA，主机名 gift-terminal）。
 - OTA 后再用 USB 烧录必须先 `pio run -t erase`，否则 otadata 指向旧槽位。
+- 远程自动更新已上线（ADR-006）：设备从 GitHub 仓库 `asdf42356/gift` 拉 manifest，raw 主源 + jsDelivr 备源（版本化文件名防缓存），开机 15s 首查、之后每 24h、失败 1h 重试；发版用 `python scripts/release.py --bump` 后 git push。仓库公开，git push 走本机代理 127.0.0.1:7897（仓库级配置）。
 - PC 预览器 `scripts/weather-preview/preview.py` 与固件共用 `weather_view.cpp` 布局，可离线验证排版。
 - U8g2_for_Adafruit_GFX 的 `setFont()` 会重置不透明模式，画字前必须 `setFontMode(1)`，否则白字在红底上变白方块。
 
