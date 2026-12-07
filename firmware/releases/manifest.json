@@ -1,6 +1,7 @@
 {
-  "version": 3,
-  "url": "https://raw.githubusercontent.com/asdf42356/gift/main/firmware/releases/firmware.bin?v=3",
-  "size": 1905728,
-  "md5": "902fc70f1ccf03cf693eb1e3875cd887"
+  "version": 4,
+  "url": "https://raw.githubusercontent.com/asdf42356/gift/main/firmware/releases/firmware.bin?v=4",
+  "urlAlt": "https://cdn.jsdelivr.net/gh/asdf42356/gift@main/firmware/releases/firmware-v4.bin",
+  "size": 1906224,
+  "md5": "c2d1ff890b93315715fc5ebd8e16d6f5"
 }

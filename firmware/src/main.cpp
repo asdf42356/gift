@@ -303,6 +303,7 @@ void setup() {
   delay(1500);
   Serial.println();
   Serial.println("=== Gift desk terminal v0.1 ===");
+  Serial.printf("fw: v%d\n", FW_VERSION_NUM);
 
   initInput(inputA, PIN_ENC_A);
   initInput(inputB, PIN_ENC_B);

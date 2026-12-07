@@ -8,6 +8,7 @@
 struct OtaInfo {
   int version = 0;
   String url;
+  String altUrl;  // 备用下载地址（jsDelivr，文件名带版本号防缓存）
   size_t size = 0;
   String md5;
 };

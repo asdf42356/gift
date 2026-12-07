@@ -9,47 +9,31 @@
 #include "config.h"
 #include "net.h"
 
-OtaCheckResult otaCheck(OtaInfo& info) {
-  if (OTA_MANIFEST_URL[0] == '\0') {
-    Serial.println("ota-update: manifest url not configured, skip");
-    return OTA_UP_TO_DATE;
-  }
+namespace {
 
-  String body;
-  if (!netHttpGet(OTA_MANIFEST_URL, body, HTTP_TIMEOUT_MS)) {
-    Serial.println("ota-update: manifest fetch failed");
-    return OTA_CHECK_FAILED;
-  }
-
-  JsonDocument doc;
-  if (deserializeJson(doc, body) != DeserializationError::Ok) {
+// 依次尝试主/备 manifest 地址，国内网络下 raw 与 jsDelivr 可达性互补。
+bool fetchManifest(JsonDocument& doc) {
+  const char* urls[] = {OTA_MANIFEST_URL, OTA_MANIFEST_URL_FALLBACK};
+  for (const char* url : urls) {
+    if (!url || url[0] == '\0') {
+      continue;
+    }
+    String body;
+    if (!netHttpGet(url, body, HTTP_TIMEOUT_MS)) {
+      Serial.printf("ota-update: manifest fetch failed (%s)\n",
+                    strncmp(url, "https://raw", 11) == 0 ? "raw" : "jsdelivr");
+      continue;
+    }
+    if (deserializeJson(doc, body) == DeserializationError::Ok) {
+      return true;
+    }
     Serial.println("ota-update: bad manifest");
-    return OTA_CHECK_FAILED;
   }
-
-  int version = doc["version"].as<int>();
-  if (version <= FW_VERSION_NUM) {
-    Serial.printf("ota-update: up to date (local %d, remote %d)\n",
-                  FW_VERSION_NUM, version);
-    return OTA_UP_TO_DATE;
-  }
-
-  const char* url = doc["url"].as<const char*>();
-  if (!url || !url[0]) {
-    Serial.println("ota-update: manifest has no url");
-    return OTA_CHECK_FAILED;
-  }
-
-  info.version = version;
-  info.url = url;
-  info.size = doc["size"].as<size_t>();
-  info.md5 = doc["md5"].as<String>();
-  Serial.printf("ota-update: new version %d (local %d), %u bytes\n", version,
-                FW_VERSION_NUM, (unsigned)info.size);
-  return OTA_HAS_UPDATE;
+  return false;
 }
 
-bool otaApply(const OtaInfo& info) {
+// 下载固件写入备用槽位并校验；url 失败时尝试 altUrl。
+bool downloadAndApply(const String& url, const OtaInfo& info) {
   WiFiClientSecure client;
   client.setInsecure();  // 与天气接口一致：原型阶段不校验证书
   client.setHandshakeTimeout(8);
@@ -57,7 +41,7 @@ bool otaApply(const OtaInfo& info) {
   HTTPClient http;
   http.setTimeout(HTTP_TIMEOUT_MS);
   http.setConnectTimeout(HTTP_TIMEOUT_MS);
-  if (!http.begin(client, info.url)) {
+  if (!http.begin(client, url)) {
     Serial.println("ota-update: begin failed");
     return false;
   }
@@ -121,4 +105,54 @@ bool otaApply(const OtaInfo& info) {
   delay(500);
   ESP.restart();
   return true;  // 不可达：restart 后不会返回
+}
+
+}  // namespace
+
+OtaCheckResult otaCheck(OtaInfo& info) {
+  if (OTA_MANIFEST_URL[0] == '\0') {
+    Serial.println("ota-update: manifest url not configured, skip");
+    return OTA_UP_TO_DATE;
+  }
+
+  JsonDocument doc;
+  if (!fetchManifest(doc)) {
+    return OTA_CHECK_FAILED;
+  }
+
+  int version = doc["version"].as<int>();
+  if (version <= FW_VERSION_NUM) {
+    Serial.printf("ota-update: up to date (local %d, remote %d)\n",
+                  FW_VERSION_NUM, version);
+    return OTA_UP_TO_DATE;
+  }
+
+  const char* url = doc["url"].as<const char*>();
+  if (!url || !url[0]) {
+    Serial.println("ota-update: manifest has no url");
+    return OTA_CHECK_FAILED;
+  }
+
+  info.version = version;
+  info.url = url;
+  const char* altUrl = doc["urlAlt"].as<const char*>();
+  if (altUrl) {
+    info.altUrl = altUrl;
+  }
+  info.size = doc["size"].as<size_t>();
+  info.md5 = doc["md5"].as<String>();
+  Serial.printf("ota-update: new version %d (local %d), %u bytes\n", version,
+                FW_VERSION_NUM, (unsigned)info.size);
+  return OTA_HAS_UPDATE;
+}
+
+bool otaApply(const OtaInfo& info) {
+  if (downloadAndApply(info.url, info)) {
+    return true;
+  }
+  if (info.altUrl.length() > 0) {
+    Serial.println("ota-update: trying fallback url");
+    return downloadAndApply(info.altUrl, info);
+  }
+  return false;
 }

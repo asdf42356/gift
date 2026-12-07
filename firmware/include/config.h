@@ -1,12 +1,15 @@
 #pragma once
 
 // 固件版本。发版用 scripts/release.py --bump 自动 +1，设备按这个整数判断是否更新。
-#define FW_VERSION_NUM 3
+#define FW_VERSION_NUM 4
 
 // OTA 自动更新：设备开机 15 秒后检查一次，之后每 24 小时一次（失败 1 小时后重试）。
-// 指向仓库中的 manifest.json（由 scripts/release.py 生成）。留空 = 禁用自动更新。
+// 主源 raw（缓存约 5 分钟），备用源 jsDelivr（国内可达性好，但 manifest 缓存最长 12 小时）。
+// 由 scripts/release.py 生成。留空 = 禁用自动更新。
 #define OTA_MANIFEST_URL \
   "https://raw.githubusercontent.com/asdf42356/gift/main/firmware/releases/manifest.json"
+#define OTA_MANIFEST_URL_FALLBACK \
+  "https://cdn.jsdelivr.net/gh/asdf42356/gift@main/firmware/releases/manifest.json"
 
 // 刷新节奏
 #define REFRESH_INTERVAL_MS       (10UL * 60UL * 1000UL)

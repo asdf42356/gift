@@ -96,21 +96,33 @@ def main() -> None:
     RELEASES.mkdir(parents=True, exist_ok=True)
     target = RELEASES / "firmware.bin"
     shutil.copyfile(BIN, target)
+    # 版本化副本给 jsDelivr 用：jsDelivr 对固定文件名有 12h 缓存，
+    # 文件名带版本号才能保证设备拉到新包。
+    versioned = RELEASES / f"firmware-v{version}.bin"
+    shutil.copyfile(BIN, versioned)
     size = target.stat().st_size
     md5 = hashlib.md5(target.read_bytes()).hexdigest()
 
     if GITHUB_REPO:
-        url = (
+        base_raw = (
             f"https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}"
-            f"/firmware/releases/firmware.bin?v={version}"
+            f"/firmware/releases"
         )
+        base_jsd = (
+            f"https://cdn.jsdelivr.net/gh/{GITHUB_REPO}@{GITHUB_BRANCH}"
+            f"/firmware/releases"
+        )
+        url = f"{base_raw}/firmware.bin?v={version}"
+        url_alt = f"{base_jsd}/firmware-v{version}.bin"
     else:
         url = ""
-        print("警告: scripts/release.py 里 GITHUB_REPO 未配置，manifest.json 的 url 为空")
+        url_alt = ""
+        print("警告: scripts/release.py 里 GITHUB_REPO 未配置，manifest url 为空")
 
     manifest = {
         "version": version,
         "url": url,
+        "urlAlt": url_alt,
         "size": size,
         "md5": md5,
     }
