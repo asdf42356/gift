@@ -1,0 +1,11 @@
+{
+  "name": "gift-token-bridge",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Local token usage bridge for the Gift desk terminal",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "start:mock": "node src/server.mjs --mock"
+  }
+}

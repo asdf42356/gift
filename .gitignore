@@ -1,0 +1,28 @@
+# 本地配置与敏感信息
+config/local/*
+!config/local/README.md
+firmware/include/secrets.h
+*.env
+*.env.*
+
+# 构建与临时文件
+build/
+out/
+dist/
+.tmp/
+.venv/
+.venv-cad/
+.pio/
+scripts/weather-preview/.build/
+__pycache__/
+*.pyc
+
+# 测试和运行产生的临时数据
+*.log
+*.tmp
+
+# 系统和编辑器文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
